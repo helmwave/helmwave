@@ -134,9 +134,10 @@ func (ts *LogTestSuite) TestFormatter() {
 			},
 			formatter: &log.TextFormatter{
 				PadLevelText:     true,
+				DisableColors:    true,
 				DisableTimestamp: true,
 			},
-			msg: "should use pad formatter",
+			msg: "should disable color in pad format",
 		},
 		{
 			s: &Settings{
@@ -154,9 +155,10 @@ func (ts *LogTestSuite) TestFormatter() {
 				level:  "info",
 			},
 			formatter: &log.TextFormatter{
+				DisableColors:    true,
 				DisableTimestamp: true,
 			},
-			msg: "should use text formatter",
+			msg: "should disable color in text format",
 		},
 	}
 
