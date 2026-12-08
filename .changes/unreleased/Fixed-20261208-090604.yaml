@@ -1,0 +1,6 @@
+kind: Fixed
+body: Honor the disabled log color setting in text and pad formats on terminals.
+time: 2026-12-08T09:06:04.272725+09:00
+custom:
+    Author: 6londe
+    Issue: "1199"

@@ -116,6 +116,7 @@ func (l *Settings) setFormat() {
 		log.SetFormatter(&log.TextFormatter{
 			PadLevelText:     true,
 			ForceColors:      l.color,
+			DisableColors:    !l.color,
 			FullTimestamp:    l.timestamps,
 			DisableTimestamp: !l.timestamps,
 		})
@@ -137,6 +138,7 @@ func (l *Settings) setFormat() {
 	case FormatText:
 		log.SetFormatter(&log.TextFormatter{
 			ForceColors:      l.color,
+			DisableColors:    !l.color,
 			FullTimestamp:    l.timestamps,
 			DisableTimestamp: !l.timestamps,
 		})
