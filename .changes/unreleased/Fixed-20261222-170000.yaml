@@ -1,0 +1,6 @@
+kind: Fixed
+body: Don't hang `down` when a release's dependency fails
+time: 2026-12-22T17:00:00.000000+00:00
+custom:
+    Author: Branson404
+    Issue: ""
