@@ -5,6 +5,7 @@ import (
 	"errors"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/helmwave/helmwave/pkg/plan"
 	"github.com/helmwave/helmwave/pkg/release"
@@ -76,4 +77,45 @@ func (ts *DestroyTestSuite) TestDestroyNoReleases() {
 
 	err := p.Down(ts.ctx)
 	ts.Require().NoError(err)
+}
+
+// TestDestroyFailedDependantDoesNotHang checks that Down returns when a release fails to uninstall
+// and its dependency is therefore skipped.
+func (ts *DestroyTestSuite) TestDestroyFailedDependantDoesNotHang() {
+	tmpDir := ts.T().TempDir()
+	p := plan.New(filepath.Join(tmpDir, plan.Dir))
+
+	// "app" depends on "db", so "app" is uninstalled first and "db" only after it succeeded.
+	db := plan.NewMockReleaseConfig(ts.T())
+	db.On("Name").Return("db")
+	db.On("Namespace").Return("defaultblabla")
+	db.On("KubeContext").Return("")
+	db.On("Uniq").Return()
+	db.On("DependsOn").Return([]*release.DependsOnReference{})
+
+	app := plan.NewMockReleaseConfig(ts.T())
+	app.On("Name").Return("app")
+	app.On("Namespace").Return("defaultblabla")
+	app.On("KubeContext").Return("")
+	app.On("Uniq").Return()
+	e := errors.New(ts.T().Name())
+	app.On("Uninstall").Return(&releaseiface.UninstallReleaseResponse{}, e)
+	app.On("DependsOn").Return([]*release.DependsOnReference{{Name: "db@defaultblabla"}})
+
+	p.SetReleases(db, app)
+
+	done := make(chan error, 1)
+	go func() {
+		done <- p.Down(ts.ctx)
+	}()
+
+	select {
+	case err := <-done:
+		ts.Require().ErrorIs(err, e)
+	case <-time.After(5 * time.Second):
+		ts.FailNow("Down is stuck: a skipped release was never marked as done")
+	}
+
+	// db must not be uninstalled while app is still there.
+	db.AssertNotCalled(ts.T(), "Uninstall")
 }

@@ -35,9 +35,12 @@ func (p *Plan) Down(ctx context.Context) (err error) {
 	nodesChan := dependenciesGraph.Run()
 
 	wg := parallel.NewWaitGroup()
-	wg.Add(len(p.body.Releases))
 
+	// Releases skipped because their dependency failed never reach the channel,
+	// so count only the goroutines that are actually started.
 	for node := range nodesChan {
+		wg.Add(1)
+
 		go func(ctx context.Context, wg *parallel.WaitGroup, node *dependency.Node[release.Config]) {
 			defer wg.Done()
 			rel := node.Data
