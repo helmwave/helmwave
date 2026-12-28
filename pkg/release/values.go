@@ -343,10 +343,11 @@ func (r *renderedValuesFiles) Add(name string, buf fmt.Stringer) {
 
 func (r *renderedValuesFiles) Get(name string) fmt.Stringer {
 	r.cond.L.Lock()
+	defer r.cond.L.Unlock()
+
 	for r.bufs[name] == nil {
 		r.cond.Wait()
 	}
-	r.cond.L.Unlock()
 
 	return r.bufs[name]
 }

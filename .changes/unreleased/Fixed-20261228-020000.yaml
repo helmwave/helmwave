@@ -1,0 +1,6 @@
+kind: Fixed
+body: 'data race: renderedValuesFiles.Get read its map after releasing the lock while other values files were still being rendered'
+time: 2026-12-28T02:00:00.000000+00:00
+custom:
+    Author: viftode4
+    Issue: ""
