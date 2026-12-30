@@ -4,6 +4,7 @@ import (
 	"context"
 	"slices"
 
+	"github.com/helmwave/helmwave/pkg/release"
 	log "github.com/sirupsen/logrus"
 )
 
@@ -14,6 +15,48 @@ type BuildOptions struct {
 	GraphWidth         int
 	MatchAll           bool
 	EnableDependencies bool
+	BuildMode          BuildMode
+}
+
+// BuildMode selects how build renders releases that do not set build_mode.
+// The zero value renders them as a fresh install.
+type BuildMode uint8
+
+const (
+	// BuildModeInstall renders every release as a fresh install.
+	BuildModeInstall BuildMode = iota
+
+	// BuildModeAuto renders a release as an upgrade when it is already installed.
+	BuildModeAuto
+
+	// BuildModeUpgrade always renders a release as an upgrade.
+	BuildModeUpgrade
+)
+
+// ParseBuildMode converts a CLI value into a BuildMode. Empty means install.
+func ParseBuildMode(mode string) (BuildMode, error) {
+	switch mode {
+	case "", release.BuildModeInstall:
+		return BuildModeInstall, nil
+	case release.BuildModeAuto:
+		return BuildModeAuto, nil
+	case release.BuildModeUpgrade:
+		return BuildModeUpgrade, nil
+	default:
+		return BuildModeInstall, release.NewInvalidBuildModeError(mode)
+	}
+}
+
+// String returns the helmwave.yml value for this mode.
+func (m BuildMode) String() string {
+	switch m {
+	case BuildModeAuto:
+		return release.BuildModeAuto
+	case BuildModeUpgrade:
+		return release.BuildModeUpgrade
+	default:
+		return release.BuildModeInstall
+	}
 }
 
 // Build plan with yml and tags/matchALL options.

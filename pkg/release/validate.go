@@ -33,6 +33,10 @@ func (rel *config) Validate() error {
 		return NewInvalidServerSideApplyError(rel.ServerSideApply)
 	}
 
+	if err := ValidateBuildMode(rel.BuildMode); err != nil {
+		return err
+	}
+
 	return nil
 }
 

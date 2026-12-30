@@ -29,6 +29,7 @@ type Build struct {
 	remoteSource  string
 	plandir       string
 	diffMode      string
+	buildMode     string
 	tags          cli.StringSlice
 	options       plan.BuildOptions
 	autoYml       bool
@@ -39,6 +40,10 @@ type Build struct {
 //
 //nolint:gocognit
 func (i *Build) Run(ctx context.Context) (err error) {
+	if err := i.applyBuildMode(); err != nil {
+		return err
+	}
+
 	// Download Remote source
 	if i.remoteSource != "" {
 		wd, err := os.Getwd()
@@ -104,6 +109,17 @@ func (i *Build) Run(ctx context.Context) (err error) {
 	return nil
 }
 
+func (i *Build) applyBuildMode() error {
+	mode, err := plan.ParseBuildMode(i.buildMode)
+	if err != nil {
+		return err
+	}
+
+	i.options.BuildMode = mode
+
+	return nil
+}
+
 // Cmd returns 'build' *cli.Command.
 func (i *Build) Cmd() *cli.Command {
 	return &cli.Command{
@@ -132,6 +148,7 @@ func (i *Build) flags() []cli.Flag {
 		flagMatchAllTags(&i.options.MatchAll),
 		flagGraphWidth(&i.options.GraphWidth),
 		flagSkipUnchanged(&i.skipUnchanged),
+		flagBuildMode(&i.buildMode),
 		flagDiffMode(&i.diffMode),
 		flagYmlTemplateEngine(&i.yml.templater),
 		flagBuildTemplateEngine(&i.options.Templater),

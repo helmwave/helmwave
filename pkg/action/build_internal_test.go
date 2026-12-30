@@ -45,6 +45,27 @@ func (ts *BuildTestSuite) TestCmd() {
 	ts.Require().NotEmpty(cmd.Name)
 }
 
+func (ts *BuildTestSuite) TestBuildModeFlagRejectsUnknownValue() {
+	s := &Build{}
+	cmd := s.Cmd()
+	app := &cli.App{Commands: []*cli.Command{cmd}}
+
+	err := app.Run([]string{"helmwave", cmd.Name, "--build-mode", "sideways"})
+
+	ts.Require().Error(err)
+	ts.ErrorContains(err, "build_mode")
+}
+
+func (ts *BuildTestSuite) TestApplyBuildMode() {
+	s := &Build{buildMode: release.BuildModeAuto}
+
+	ts.Require().NoError(s.applyBuildMode())
+	ts.Equal(plan.BuildModeAuto, s.options.BuildMode)
+
+	s.buildMode = "sideways"
+	ts.Require().Error(s.applyBuildMode())
+}
+
 func (ts *BuildTestSuite) TestYmlError() {
 	tmpDir := ts.T().TempDir()
 	y := &Yml{

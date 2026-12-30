@@ -36,10 +36,14 @@ type config struct {
 	NamespaceF          string `yaml:"namespace,omitempty" json:"namespace,omitempty" jsonschema:"required,title=Kubernetes namespace"`
 	DescriptionF        string `yaml:"description,omitempty" json:"description,omitempty" jsonschema:"default="`
 	OfflineKubeVersionF string `yaml:"offline_kube_version,omitempty" json:"offline_kube_version,omitempty" jsonschema:"description=Kubernetes version for offline mode"`
-	KubeContextF        string `yaml:"context,omitempty" json:"context,omitempty"`
-	DeletePropagation   string `yaml:"delete_propagation,omitempty" json:"delete_propagation,omitempty" jsonschema:"description=Selects the deletion cascading strategy for the dependents,enum=background,enum=orphan,enum=foreground,default=background"`
-	ServerSideApply     string `yaml:"server_side_apply,omitempty" json:"server_side_apply,omitempty" jsonschema:"description=Whether to apply objects server-side,enum=true,enum=false,enum=auto,default=auto"`
-	PostRenderStrategy  string `yaml:"post_render_strategy,omitempty" json:"post_render_strategy,omitempty" jsonschema:"description=How hooks and templates are handed to the post_renderer,enum=combined,enum=separate,enum=nohooks,default=combined"`
+	// BuildMode controls how helmwave build renders this release.
+	// install always renders a fresh install, auto renders an upgrade when the release
+	// already exists, and upgrade always renders an upgrade.
+	BuildMode          string `yaml:"build_mode,omitempty" json:"build_mode,omitempty" jsonschema:"description=How build renders this release,enum=install,enum=auto,enum=upgrade,default=install"`
+	KubeContextF       string `yaml:"context,omitempty" json:"context,omitempty"`
+	DeletePropagation  string `yaml:"delete_propagation,omitempty" json:"delete_propagation,omitempty" jsonschema:"description=Selects the deletion cascading strategy for the dependents,enum=background,enum=orphan,enum=foreground,default=background"`
+	ServerSideApply    string `yaml:"server_side_apply,omitempty" json:"server_side_apply,omitempty" jsonschema:"description=Whether to apply objects server-side,enum=true,enum=false,enum=auto,default=auto"`
+	PostRenderStrategy string `yaml:"post_render_strategy,omitempty" json:"post_render_strategy,omitempty" jsonschema:"description=How hooks and templates are handed to the post_renderer,enum=combined,enum=separate,enum=nohooks,default=combined"`
 
 	WaitStrategy WaitStrategy `yaml:"wait,omitempty" json:"wait,omitempty" jsonschema:"description=How to wait for resources to become ready: watcher, legacy or hookOnly,default=hookOnly"`
 

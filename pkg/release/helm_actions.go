@@ -85,6 +85,10 @@ func (rel *config) newInstall() *action.Install {
 		} else {
 			client.DryRunStrategy = action.DryRunServer
 		}
+
+		// helm template --is-upgrade. Ignored unless this is a dry run, so a real install
+		// is unchanged and charts see the .Release.IsUpgrade that helmwave up will use.
+		client.IsUpgrade = rel.renderAsUpgrade()
 	}
 
 	return client
