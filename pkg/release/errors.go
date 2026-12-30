@@ -155,6 +155,21 @@ func (err InvalidServerSideApplyError) Error() string {
 	return fmt.Sprintf("invalid server_side_apply %q, expected one of: true, false, auto", err.Value)
 }
 
+type InvalidBuildModeError struct {
+	Mode string
+}
+
+func NewInvalidBuildModeError(mode string) error {
+	return &InvalidBuildModeError{Mode: mode}
+}
+
+func (err InvalidBuildModeError) Error() string {
+	return fmt.Sprintf(
+		"invalid build_mode %q, expected one of: %s, %s, %s",
+		err.Mode, BuildModeInstall, BuildModeAuto, BuildModeUpgrade,
+	)
+}
+
 type UnexpectedReleaseTypeError struct {
 	Release any
 }

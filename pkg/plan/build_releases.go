@@ -33,6 +33,9 @@ func (p *Plan) buildReleases(ctx context.Context, o BuildOptions) ([]release.Con
 		}
 	}
 
+	// A per-release build_mode wins. The global mode fills releases that leave it empty.
+	release.ApplyDefaultBuildMode(plan, o.BuildMode.String())
+
 	// Run per-release build hook (in dependency order)
 	for _, r := range plan {
 		// Run hooks

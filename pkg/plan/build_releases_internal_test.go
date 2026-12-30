@@ -2,6 +2,7 @@ package plan
 
 import (
 	"context"
+	"os"
 	"path/filepath"
 	"testing"
 
@@ -9,6 +10,7 @@ import (
 	"github.com/helmwave/helmwave/pkg/release"
 	"github.com/helmwave/helmwave/pkg/release/uniqname"
 	"github.com/stretchr/testify/suite"
+	"gopkg.in/yaml.v3"
 )
 
 type BuildReleasesTestSuite struct {
@@ -124,6 +126,49 @@ func (ts *BuildReleasesTestSuite) TestCheckTagInclusion() {
 		res := checkTagInclusion(c.targetTags, c.releaseTags, c.matchAll)
 		ts.Equal(c.result, res, c)
 	}
+}
+
+func (ts *BuildReleasesTestSuite) TestBuildModeDefaultApplied() {
+	dir := ts.T().TempDir()
+	yml := filepath.Join(dir, "helmwave.yml")
+	body := []byte(`
+releases:
+  - name: demo
+    namespace: demo
+    chart:
+      name: ./demo
+  - name: pinned
+    namespace: demo
+    chart:
+      name: ./demo
+    build_mode: install
+  - name: forced
+    namespace: demo
+    chart:
+      name: ./demo
+    build_mode: upgrade
+`)
+	ts.Require().NoError(os.WriteFile(yml, body, 0o600))
+
+	p := New(dir)
+	parsed, err := NewBody(context.Background(), yml, false)
+	ts.Require().NoError(err)
+	p.body = parsed
+
+	rels, err := p.buildReleases(context.Background(), BuildOptions{BuildMode: BuildModeAuto})
+	ts.Require().NoError(err)
+	ts.Require().Len(rels, 3)
+
+	rendered := map[string]string{}
+	for _, rel := range rels {
+		raw, marshalErr := yaml.Marshal(rel)
+		ts.Require().NoError(marshalErr)
+		rendered[rel.Name()] = string(raw)
+	}
+
+	ts.Contains(rendered["demo"], "build_mode: auto")
+	ts.Contains(rendered["pinned"], "build_mode: install")
+	ts.Contains(rendered["forced"], "build_mode: upgrade")
 }
 
 func (ts *BuildReleasesTestSuite) TestNoReleases() {

@@ -48,7 +48,52 @@ func (ts *HelmActionsInternalTestSuite) TestNewInstallDryRun() {
 
 	ts.True(client.Replace)
 	ts.Equal(action.DryRunServer, client.DryRunStrategy)
+	ts.False(client.IsUpgrade)
 	ts.True(interactWithRemote(client), "a normal build renders against the cluster so `lookup` works")
+}
+
+func (ts *HelmActionsInternalTestSuite) TestNewInstallDryRunUpgradeMode() {
+	rel := NewConfig()
+	rel.DryRun(true)
+	rel.BuildMode = BuildModeUpgrade
+
+	client := rel.newInstall()
+
+	ts.True(client.IsUpgrade)
+	ts.Equal(action.DryRunServer, client.DryRunStrategy)
+}
+
+func (ts *HelmActionsInternalTestSuite) TestNewInstallDryRunInstallMode() {
+	rel := NewConfig()
+	rel.DryRun(true)
+	rel.BuildMode = BuildModeInstall
+
+	client := rel.newInstall()
+
+	ts.False(client.IsUpgrade)
+}
+
+func (ts *HelmActionsInternalTestSuite) TestNewInstallUpgradeModeWithoutDryRun() {
+	rel := NewConfig()
+	rel.BuildMode = BuildModeUpgrade
+
+	client := rel.newInstall()
+
+	ts.False(client.IsUpgrade, "a real install must not be marked as an upgrade render")
+	ts.Equal(action.DryRunNone, client.DryRunStrategy)
+}
+
+func (ts *HelmActionsInternalTestSuite) TestNewInstallDryRunUpgradeModeOffline() {
+	rel := NewConfig()
+	rel.DryRun(true)
+	rel.BuildMode = BuildModeUpgrade
+	rel.OfflineKubeVersionF = "v1.29.0"
+
+	client := rel.newInstall()
+
+	ts.True(client.IsUpgrade)
+	ts.Equal(action.DryRunClient, client.DryRunStrategy)
+	ts.False(interactWithRemote(client), "an offline build must not touch the cluster")
 }
 
 func (ts *HelmActionsInternalTestSuite) TestNewInstallDryRunOfflineKubeVersion() {

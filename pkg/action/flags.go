@@ -8,6 +8,7 @@ import (
 	"github.com/helmwave/helmwave/pkg/cache"
 	logSetup "github.com/helmwave/helmwave/pkg/log"
 	"github.com/helmwave/helmwave/pkg/plan"
+	"github.com/helmwave/helmwave/pkg/release"
 	"github.com/helmwave/helmwave/pkg/template"
 	"github.com/urfave/cli/v2"
 )
@@ -136,6 +137,22 @@ func flagAutoBuild(v *bool) cli.Flag {
 		Category:    Step1,
 		EnvVars:     EnvVars("AUTO_BUILD"),
 		Destination: v,
+	}
+}
+
+// flagBuildMode sets how build renders releases that do not set build_mode themselves.
+func flagBuildMode(v *string) cli.Flag {
+	return &cli.StringFlag{
+		Name:  "build-mode",
+		Value: release.BuildModeInstall,
+		Usage: "render releases during build as [ install | auto | upgrade ]; " +
+			"a release build_mode overrides this",
+		Category:    Step1,
+		EnvVars:     EnvVars("BUILD_MODE"),
+		Destination: v,
+		Action: func(_ *cli.Context, mode string) error {
+			return release.ValidateBuildMode(mode)
+		},
 	}
 }
 

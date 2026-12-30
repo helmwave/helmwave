@@ -1,0 +1,6 @@
+kind: New feature
+body: Render installed releases as upgrades during build with `build_mode` and `--build-mode`, so charts see the same `.Release.IsUpgrade` as `helmwave up`
+time: 2026-12-30T19:05:00.000000000Z
+custom:
+  Issue: "1237"
+  Author: MurzNN
